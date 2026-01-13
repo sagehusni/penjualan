@@ -148,9 +148,25 @@ const App = () => {
 
   const parseDate = (dateStr) => {
     if (!dateStr) return null;
-    const parts = dateStr.split(/[/,-]/);
+    const trimmed = dateStr.trim();
+
+    // Format YYYY-MM-DD (ISO format)
+    if (trimmed.match(/^\d{4}-\d{2}-\d{2}$/)) {
+      const [year, month, day] = trimmed.split('-').map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    // Format DD/MM/YYYY or DD-MM-YYYY
+    const parts = trimmed.split(/[/,-]/);
     if (parts.length === 3) {
-      return new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+      const day = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1;
+      const year = parseInt(parts[2], 10);
+      // Check if first part is year (YYYY-MM-DD already handled above, but just in case)
+      if (parts[0].length === 4) {
+        return new Date(day, month, year); // Actually year, month-1, day
+      }
+      return new Date(year, month, day);
     }
     return null;
   };
